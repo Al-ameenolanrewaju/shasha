@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Categories | Shasha Hair{% endblock %}
+
+{% block content %}
+<header class="shell nav">
+    <a class="logo" href="/">shasha <span>hair</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" onclick="this.parentElement.classList.toggle('nav-open')">☰</button>
+    <div class="nav-menu">
+        <button class="menu-close" aria-label="Close navigation" onclick="this.parentElement.parentElement.classList.remove('nav-open')">×</button>
+        <div class="admin-nav-links">
+            <a class="text-link" href="/admin">Services</a>
+            <a class="text-link" href="/admin/categories" style="font-weight: bold;">Categories</a>
+            <a class="text-link" href="/admin/stylists">Stylists</a>
+            <a class="text-link" href="/admin/gallery">Gallery</a>
+            <a class="text-link" href="/admin/reviews">Reviews</a>
+            <a class="text-link" href="/">View public site</a>
+            <a class="text-link" href="/logout" style="color: var(--coral);">Sign out</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="shell admin-header" style="padding-bottom: 20px;">
+        <div class="eyebrow">Owner panel</div>
+        <h1>Manage Categories.</h1>
+        <p class="hero-copy">Group your services into categories to help clients find what they need.</p>
+    </section>
+
+    <section class="shell admin-layout">
+        <form class="admin-form" action="/admin/categories" method="post">
+            {% if error %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'error', text: '{{ error }}', confirmButtonColor: '#17221d'}));</script>{% endif %}
+            {% if message %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'success', text: '{{ message }}', confirmButtonColor: '#17221d'}));</script>{% endif %}
+            <div class="field"><label for="name">Category name</label><input id="name" name="name" type="text" placeholder="e.g. Haircuts" required></div>
+            <div class="field"><label for="description">Short description</label><input id="description" name="description" type="text" placeholder="Optional description"></div>
+            <button class="submit" type="submit">Add category <span aria-hidden="true">→</span></button>
+        </form>
+        <div>
+            <div class="eyebrow">Current categories</div>
+            <div class="admin-list">
+                {% for category in categories %}
+                <article class="admin-service" style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                        <h3>{{ category.name }}</h3>
+                        <form action="/admin/categories/{{ category.id }}/delete" method="post" style="margin: 0;" onsubmit="event.preventDefault(); Swal.fire({title: 'Delete this category?', text: 'You won\'t be able to revert this!', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc7358', cancelButtonColor: '#17221d', confirmButtonText: 'Yes, delete it!'}).then((result) => { if (result.isConfirmed) { this.submit(); } });">
+                            <button type="submit" style="background: none; border: none; color: var(--text, inherit); text-decoration: underline; cursor: pointer; padding: 0; font-size: 0.9em; opacity: 0.7;">Delete</button>
+                        </form>
+                    </div>
+                    {% if category.description %}<p style="margin-top: 10px;">{{ category.description }}</p>{% endif %}
+                </article>
+                {% else %}
+                    <p class="empty">No categories added yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</main>
+<footer class="shell"><span>© 2026 Shasha Hair</span><span>Owner panel · <a href="/">Back to site</a></span></footer>
+{% endblock %}

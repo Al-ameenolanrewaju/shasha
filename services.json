@@ -1,0 +1,20 @@
+[
+  {
+    "name": "The signature cut",
+    "description": "A tailored cut, wash and finish that grows out beautifully.",
+    "duration": "60 min",
+    "price": "35,000"
+  },
+  {
+    "name": "Colour story",
+    "description": "Dimensional colour and gloss, designed around your natural tone.",
+    "duration": "120 min",
+    "price": "65,000"
+  },
+  {
+    "name": "Care & finish",
+    "description": "A restorative treatment, blow-dry and a little extra shine.",
+    "duration": "45 min",
+    "price": "25,000"
+  }
+]

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header class="shell nav">
+    <a class="logo" href="/">shasha <span>hair</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" onclick="this.parentElement.classList.toggle('nav-open')">☰</button>
+    <div class="nav-menu">
+        <button class="menu-close" aria-label="Close navigation" onclick="this.parentElement.parentElement.classList.remove('nav-open')">×</button>
+        <nav class="nav-links" aria-label="Main navigation"><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#story">Our approach</a><a href="#book">Visit us</a></nav>
+        {% if user %}<div class="user-actions"><a class="nav-cta" href="{{ '/admin' if user.email == owner_email else '/account' }}">{{ 'Admin panel' if user.email == owner_email else 'My bookings' }}</a><a class="text-link" href="/logout" style="color: var(--coral);">Sign out</a></div>{% else %}<a class="nav-cta" href="/login">Sign in to book</a>{% endif %}
+    </div>
+</header>
+
+<main>
+    <section class="shell hero" id="story">
+        <div>
+            <div class="eyebrow">Independent hair studio · Lagos</div>
+            <h1>Good hair days, made intentional.</h1>
+            <p class="hero-copy">A quiet little studio for cuts, colour and care that feels like you. Come as you are. Leave feeling entirely yourself.</p>
+            <div class="hero-actions"><a class="nav-cta" href="#book">Find your appointment</a><a class="text-link" href="#services">Explore services</a></div>
+        </div>
+        <div class="hero-image" role="img" aria-label="Woman with a styled bob haircut"><div class="image-note">Appointments made<br>with a little more care.</div></div>
+    </section>
+
+    <section class="section" id="services"><div class="shell">
+        <div class="section-head"><div><div class="eyebrow">The menu</div><h2>Come for the ritual.</h2></div><p>Thoughtful services, considered products, and enough time to get it right.</p></div>
+        <div class="services">
+            {% for service in services %}
+            <article class="service"><div><span class="service-number">{{ '%02d'|format(loop.index) }}</span><h3>{{ service.name }}</h3><p>{{ service.description }}</p></div><div class="service-meta"><span>{{ service.duration }}</span><span>From ${{ service.price }}</span></div></article>
+            {% endfor %}
+        </div>
+    </div></section>
+
+    <section class="section" id="gallery" style="background: var(--sand);"><div class="shell">
+        <div class="section-head"><div><div class="eyebrow">Our work</div><h2>The Gallery.</h2></div><p>A look at what we do best. Real clients, real results.</p></div>
+        <div class="gallery-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-top: 40px;">
+            {% set has_featured = False %}
+            {% for image in gallery_images %}
+                {% if image.is_featured %}
+                    {% set has_featured = True %}
+                    <article style="border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <img src="{{ image.url }}" alt="{{ image.caption or 'Client hair' }}" style="width: 100%; height: 300px; object-fit: cover; display: block;">
+                        {% if image.caption or image.category %}
+                        <div style="padding: 15px;">
+                            {% if image.category %}<div class="eyebrow" style="font-size: 11px; margin-bottom: 5px;">{{ image.category.name }}</div>{% endif %}
+                            {% if image.caption %}<p style="margin: 0; font-size: 14px;">{{ image.caption }}</p>{% endif %}
+                        </div>
+                        {% endif %}
+                    </article>
+                {% endif %}
+            {% endfor %}
+            {% if not has_featured and gallery_images|length > 0 %}
+                {% for image in gallery_images[:4] %}
+                    <article style="border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <img src="{{ image.url }}" alt="{{ image.caption or 'Client hair' }}" style="width: 100%; height: 300px; object-fit: cover; display: block;">
+                        {% if image.caption or image.category %}
+                        <div style="padding: 15px;">
+                            {% if image.category %}<div class="eyebrow" style="font-size: 11px; margin-bottom: 5px;">{{ image.category.name }}</div>{% endif %}
+                            {% if image.caption %}<p style="margin: 0; font-size: 14px;">{{ image.caption }}</p>{% endif %}
+                        </div>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            {% elif gallery_images|length == 0 %}
+                <p>Check back soon for photos of our work.</p>
+            {% endif %}
+        </div>
+    </div></section>
+
+    <section class="section" id="book"><div class="shell booking-wrap">
+        <div class="booking-intro"><div class="eyebrow">Your chair awaits</div><h2>Make some time for you.</h2><p>Tell us what you have in mind and we will hold a time for your visit. We will confirm your appointment by phone.</p>{% if booking %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'success', text: 'Thanks, {{ booking.name }}. We have received your request for a {{ booking.service }} on {{ booking.date }} at {{ booking.time }}.', confirmButtonColor: '#17221d'}));</script>{% endif %}</div>
+        <form class="booking-form" action="/book" method="post">
+            {% if error %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'error', text: '{{ error }}', confirmButtonColor: '#17221d'}));</script>{% endif %}
+            <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" placeholder="e.g. Amaka" required></div>
+            <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" value="{{ user.phone if user else '' }}" placeholder="080 0000 0000" required></div>
+            <div class="field full"><label for="service">I am interested in</label><select id="service" name="service" required><option value="" disabled selected>Choose a service</option>{% for service in services %}<option>{{ service.name }}</option>{% endfor %}</select></div>
+            <div class="field full"><label for="stylist_id">Stylist (optional)</label><select id="stylist_id" name="stylist_id"><option value="">Any available stylist</option>{% for stylist in stylists %}<option value="{{ stylist.id }}">{{ stylist.name }}</option>{% endfor %}</select></div>
+            <div class="field"><label for="date">Preferred date</label><input id="date" name="date" type="date" required></div>
+            <div class="field"><label for="time">Preferred time</label><select id="time" name="time" required><option value="" disabled selected>Select a time</option><option>10:00 AM</option><option>12:30 PM</option><option>3:00 PM</option><option>5:30 PM</option></select></div>
+            <button class="submit" type="submit">Request appointment <span aria-hidden="true">→</span></button>
+        </form>
+    </div></section>
+</main>
+<footer class="shell"><span>© 2026 Shasha Hair</span><span>Tue–Sat · 9am–6pm · Lagos · {% if user %}<a href="/logout">Sign out</a>{% else %}<a href="/login">Sign in</a>{% endif %}</span></footer>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dateInput = document.getElementById('date');
+    const timeSelect = document.getElementById('time');
+    const stylistSelect = document.getElementById('stylist_id');
+    
+    if (dateInput && timeSelect) {
+        const timeOptions = Array.from(timeSelect.options).filter(opt => opt.value !== "");
+        
+        const fetchTimes = async () => {
+            if (!dateInput.value) return;
+            
+            try {
+                let url = `/api/booked-times?date=${dateInput.value}`;
+                if (stylistSelect && stylistSelect.value) {
+                    url += `&stylist_id=${stylistSelect.value}`;
+                }
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Failed to fetch booked times');
+                const bookedTimes = await res.json();
+                
+                timeOptions.forEach(opt => {
+                    const isBooked = bookedTimes.includes(opt.value);
+                    opt.disabled = isBooked;
+                    // Keep original text without accumulating "(Booked)"
+                    const originalText = opt.value.replace(' (Booked)', '');
+                    opt.textContent = isBooked ? `${originalText} (Booked)` : originalText;
+                });
+                
+                // If currently selected option is now disabled, reset selection
+                if (timeSelect.options[timeSelect.selectedIndex] && timeSelect.options[timeSelect.selectedIndex].disabled) {
+                    timeSelect.value = "";
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        dateInput.addEventListener('change', fetchTimes);
+        if (stylistSelect) {
+            stylistSelect.addEventListener('change', fetchTimes);
+        }
+    }
+});
+</script>
+{% endblock %}

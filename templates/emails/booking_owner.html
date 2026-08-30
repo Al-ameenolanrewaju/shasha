@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New booking request</title>
+</head>
+<body style="margin:0;background:#f7f4ed;color:#17221d;font-family:Arial,sans-serif;">
+    <div style="max-width:620px;margin:0 auto;padding:28px 16px;">
+        <div style="padding:18px 0;border-bottom:1px solid #d9ded6;font-family:Georgia,serif;font-size:25px;font-weight:bold;">
+            shasha <span style="color:#dc7358;">hair</span>
+        </div>
+        <div style="background:#ffffff;margin-top:28px;padding:38px 32px;">
+            <p style="margin:0;color:#dc7358;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">Owner notification</p>
+            <h1 style="margin:16px 0 18px;font-family:Georgia,serif;font-size:34px;line-height:1.1;font-weight:normal;">A new guest is waiting.</h1>
+            <p style="margin:0;color:#68736c;font-size:15px;line-height:1.7;">{{ booking.name }} has requested an appointment through the Shasha Hair website.</p>
+            <table role="presentation" style="width:100%;margin-top:28px;border-collapse:collapse;font-size:14px;">
+                <tr><td style="padding:12px 0;border-bottom:1px solid #d9ded6;color:#68736c;">Service</td><td style="padding:12px 0;border-bottom:1px solid #d9ded6;text-align:right;font-weight:bold;">{{ booking.service }}</td></tr>
+                <tr><td style="padding:12px 0;border-bottom:1px solid #d9ded6;color:#68736c;">Requested date</td><td style="padding:12px 0;border-bottom:1px solid #d9ded6;text-align:right;font-weight:bold;">{{ booking.date }}</td></tr>
+                <tr><td style="padding:12px 0;border-bottom:1px solid #d9ded6;color:#68736c;">Requested time</td><td style="padding:12px 0;border-bottom:1px solid #d9ded6;text-align:right;font-weight:bold;">{{ booking.time }}</td></tr>
+                <tr><td style="padding:12px 0;color:#68736c;">Phone</td><td style="padding:12px 0;text-align:right;font-weight:bold;">{{ booking.phone }}</td></tr>
+            </table>
+            <p style="margin:26px 0 0;color:#68736c;font-size:14px;line-height:1.7;">Reply to this email to contact {{ booking.name }} directly at {{ booking.email }}.</p>
+        </div>
+        <p style="margin:24px 0;text-align:center;color:#68736c;font-size:12px;">Shasha Hair · Lagos</p>
+    </div>
+</body>
+</html>

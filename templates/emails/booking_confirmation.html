@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Shasha Hair booking</title>
+</head>
+<body style="margin:0;background:#f7f4ed;color:#17221d;font-family:Arial,sans-serif;">
+    <div style="max-width:620px;margin:0 auto;padding:28px 16px;">
+        <div style="padding:18px 0;border-bottom:1px solid #d9ded6;font-family:Georgia,serif;font-size:25px;font-weight:bold;">
+            shasha <span style="color:#dc7358;">hair</span>
+        </div>
+        <div style="background:#ffffff;margin-top:28px;padding:38px 32px;">
+            <p style="margin:0;color:#dc7358;font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">Booking request received</p>
+            <h1 style="margin:16px 0 18px;font-family:Georgia,serif;font-size:34px;line-height:1.1;font-weight:normal;">Your chair is nearly ready.</h1>
+            <p style="margin:0;color:#68736c;font-size:15px;line-height:1.7;">Hi {{ booking.name }}, we have received your appointment request. We will contact you by phone to confirm your time.</p>
+            <div style="margin:28px 0;padding:20px;border-left:3px solid #dc7358;background:#f7f4ed;">
+                <p style="margin:0 0 12px;color:#68736c;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">Your request</p>
+                <p style="margin:0 0 8px;font-size:16px;font-weight:bold;">{{ booking.service }}</p>
+                <p style="margin:0;color:#68736c;font-size:14px;">{{ booking.date }} · {{ booking.time }}</p>
+            </div>
+            <p style="margin:0;color:#68736c;font-size:14px;line-height:1.7;">Questions? Reply to this email and our team will help.</p>
+        </div>
+        <p style="margin:24px 0;text-align:center;color:#68736c;font-size:12px;line-height:1.6;">Shasha Hair · Lagos<br>Good hair days, made intentional.</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Reviews | Shasha Hair{% endblock %}
+
+{% block content %}
+<header class="shell nav">
+    <a class="logo" href="/">shasha <span>hair</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" onclick="this.parentElement.classList.toggle('nav-open')">☰</button>
+    <div class="nav-menu">
+        <button class="menu-close" aria-label="Close navigation" onclick="this.parentElement.parentElement.classList.remove('nav-open')">×</button>
+        <div class="admin-nav-links">
+            <a class="text-link" href="/admin">Services</a>
+            <a class="text-link" href="/admin/categories">Categories</a>
+            <a class="text-link" href="/admin/stylists">Stylists</a>
+            <a class="text-link" href="/admin/gallery">Gallery</a>
+            <a class="text-link" href="/admin/reviews" style="font-weight: bold;">Reviews</a>
+            <a class="text-link" href="/">View public site</a>
+            <a class="text-link" href="/logout" style="color: var(--coral);">Sign out</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="shell admin-header" style="padding-bottom: 20px;">
+        <div class="eyebrow">Owner panel</div>
+        <h1>Manage Reviews.</h1>
+        <p class="hero-copy">Approve client reviews to show them on the public site.</p>
+    </section>
+
+    <section class="shell admin-layout">
+        <div>
+            {% if message %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'success', text: '{{ message }}', confirmButtonColor: '#17221d'}));</script>{% endif %}
+            <div class="admin-list">
+                {% for review in reviews %}
+                <article class="admin-service" style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <h3 style="margin: 0;">{{ review.booking.name }}</h3>
+                                <span style="font-size: 12px; opacity: 0.7;">{{ review.created_at.strftime('%B %d, %Y') if review.created_at else '' }}</span>
+                                {% if review.is_approved %}
+                                <span style="background: var(--sage); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 10px;">Approved</span>
+                                {% else %}
+                                <span style="background: var(--sand); padding: 2px 6px; border-radius: 4px; font-size: 10px;">Pending</span>
+                                {% endif %}
+                            </div>
+                            <div style="color: #dc7358; margin-bottom: 10px;">
+                                {% for _ in range(review.rating) %}★{% endfor %}{% for _ in range(5 - review.rating) %}☆{% endfor %}
+                            </div>
+                            <p style="margin: 0; font-size: 14px;">"{{ review.comment }}"</p>
+                            <div style="font-size: 12px; margin-top: 10px; opacity: 0.7;">Service: {{ review.booking.service }}</div>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-direction: column; align-items: flex-end;">
+                            <form action="/admin/reviews/{{ review.id }}/approve" method="post" style="margin: 0;">
+                                <button type="submit" style="background: var(--ink); color: #fff; border: none; cursor: pointer; padding: 5px 10px; font-size: 12px; border-radius: 4px;">
+                                    {{ 'Unapprove' if review.is_approved else 'Approve' }}
+                                </button>
+                            </form>
+                            <form action="/admin/reviews/{{ review.id }}/delete" method="post" style="margin: 0;" onsubmit="event.preventDefault(); Swal.fire({title: 'Delete review?', text: 'Are you sure?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc7358', cancelButtonColor: '#17221d', confirmButtonText: 'Yes, delete it!'}).then((result) => { if (result.isConfirmed) { this.submit(); } });">
+                                <button type="submit" style="background: none; border: none; color: #dc7358; text-decoration: underline; cursor: pointer; padding: 0; font-size: 12px;">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+                {% else %}
+                    <p class="empty">No reviews submitted yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</main>
+<footer class="shell"><span>© 2026 Shasha Hair</span><span>Owner panel · <a href="/">Back to site</a></span></footer>
+{% endblock %}

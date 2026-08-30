@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Stylists | Shasha Hair{% endblock %}
+
+{% block content %}
+<header class="shell nav">
+    <a class="logo" href="/">shasha <span>hair</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" onclick="this.parentElement.classList.toggle('nav-open')">☰</button>
+    <div class="nav-menu">
+        <button class="menu-close" aria-label="Close navigation" onclick="this.parentElement.parentElement.classList.remove('nav-open')">×</button>
+        <div class="admin-nav-links">
+            <a class="text-link" href="/admin">Services</a>
+            <a class="text-link" href="/admin/categories">Categories</a>
+            <a class="text-link" href="/admin/stylists" style="font-weight: bold;">Stylists</a>
+            <a class="text-link" href="/admin/gallery">Gallery</a>
+            <a class="text-link" href="/admin/reviews">Reviews</a>
+            <a class="text-link" href="/">View public site</a>
+            <a class="text-link" href="/logout" style="color: var(--coral);">Sign out</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="shell admin-header" style="padding-bottom: 20px;">
+        <div class="eyebrow">Owner panel</div>
+        <h1>Manage Stylists.</h1>
+        <p class="hero-copy">Add team members and configure their working hours.</p>
+    </section>
+
+    <section class="shell admin-layout">
+        <form class="admin-form" action="/admin/stylists" method="post">
+            {% if error %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'error', text: '{{ error }}', confirmButtonColor: '#17221d'}));</script>{% endif %}
+            {% if message %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'success', text: '{{ message }}', confirmButtonColor: '#17221d'}));</script>{% endif %}
+            <div class="field"><label for="name">Stylist name</label><input id="name" name="name" type="text" placeholder="e.g. Sarah" required></div>
+            <div class="field"><label for="bio">Bio / Title</label><input id="bio" name="bio" type="text" placeholder="e.g. Senior Stylist"></div>
+            <div class="field"><label for="working_hours">Working hours</label><input id="working_hours" name="working_hours" type="text" value="9:00 AM - 5:00 PM"></div>
+            <button class="submit" type="submit">Add stylist <span aria-hidden="true">→</span></button>
+        </form>
+        <div>
+            <div class="eyebrow">Current team</div>
+            <div class="admin-list">
+                {% for stylist in stylists %}
+                <article class="admin-service" style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                        <h3>{{ stylist.name }}</h3>
+                        <form action="/admin/stylists/{{ stylist.id }}/delete" method="post" style="margin: 0;" onsubmit="event.preventDefault(); Swal.fire({title: 'Delete this stylist?', text: 'You won\'t be able to revert this!', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc7358', cancelButtonColor: '#17221d', confirmButtonText: 'Yes, delete it!'}).then((result) => { if (result.isConfirmed) { this.submit(); } });">
+                            <button type="submit" style="background: none; border: none; color: var(--text, inherit); text-decoration: underline; cursor: pointer; padding: 0; font-size: 0.9em; opacity: 0.7;">Delete</button>
+                        </form>
+                    </div>
+                    {% if stylist.bio %}<p style="margin-top: 5px; opacity: 0.8;">{{ stylist.bio }}</p>{% endif %}
+                    <div class="admin-meta" style="margin-top: 15px;"><span>Hours: {{ stylist.working_hours }}</span></div>
+                </article>
+                {% else %}
+                    <p class="empty">No stylists added yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</main>
+<footer class="shell"><span>© 2026 Shasha Hair</span><span>Owner panel · <a href="/">Back to site</a></span></footer>
+{% endblock %}

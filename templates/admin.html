@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Owner panel | Shasha Hair{% endblock %}
+
+{% block head %}
+<!-- FullCalendar CSS and JS -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<style>
+    .fc { font-family: inherit; }
+    .fc-event { border-radius: 4px; padding: 2px 4px; cursor: pointer; }
+    .fc-toolbar-title { font-size: 1.2rem !important; }
+    .fc-button-primary { background-color: var(--ink) !important; border-color: var(--ink) !important; }
+    .fc-button-primary:hover { background-color: #000 !important; }
+    .fc-daygrid-event { white-space: normal; }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="shell nav">
+    <a class="logo" href="/">shasha <span>hair</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" onclick="this.parentElement.classList.toggle('nav-open')">☰</button>
+    <div class="nav-menu">
+        <button class="menu-close" aria-label="Close navigation" onclick="this.parentElement.parentElement.classList.remove('nav-open')">×</button>
+        <div class="admin-nav-links">
+            <a class="text-link" href="/admin" style="font-weight: bold;">Services</a>
+            <a class="text-link" href="/admin/categories">Categories</a>
+            <a class="text-link" href="/admin/stylists">Stylists</a>
+            <a class="text-link" href="/admin/gallery">Gallery</a>
+            <a class="text-link" href="/admin/reviews">Reviews</a>
+            <a class="text-link" href="/">View public site</a>
+            <a class="text-link" href="/logout" style="color: var(--coral);">Sign out</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="shell admin-header">
+        <div class="eyebrow">Owner panel</div>
+        <h1>Shape your service menu.</h1>
+        <p class="hero-copy">Add a new offering and it will appear on the Shasha Hair website and in the appointment form.</p>
+        
+        <div class="dashboard-stats">
+            <div class="metric-card">
+                <div class="metric-title">Total Users</div>
+                <div class="metric-value">{{ metrics.users }}</div>
+            </div>
+            <div class="metric-card" style="border-left-color: var(--sage);">
+                <div class="metric-title">Total Bookings</div>
+                <div class="metric-value">{{ metrics.bookings }}</div>
+            </div>
+            <div class="metric-card" style="border-left-color: var(--ink);">
+                <div class="metric-title">Total Services</div>
+                <div class="metric-value">{{ metrics.services }}</div>
+            </div>
+        </div>
+    </section>
+    <section class="shell admin-layout">
+        <form class="admin-form" action="/admin" method="post">
+            {% if error %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'error', text: '{{ error }}', confirmButtonColor: '#17221d'}));</script>{% endif %}
+            {% if message %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'success', text: '{{ message }}', confirmButtonColor: '#17221d'}));</script>{% endif %}
+            <div class="field"><label for="name">Service name</label><input id="name" name="name" type="text" placeholder="e.g. Silk press" required></div>
+            <div class="field"><label for="description">Short description</label><input id="description" name="description" type="text" placeholder="What does this service include?" required></div>
+            <div style="display: flex; gap: 15px;">
+                <div class="field" style="flex: 1;"><label for="duration">Duration</label><input id="duration" name="duration" type="text" placeholder="e.g. 90 min" required></div>
+                <div class="field" style="flex: 1;"><label for="price">Starting price</label><input id="price" name="price" type="text" placeholder="e.g. 45000" required></div>
+            </div>
+            <div class="field"><label for="category_id">Category (optional)</label>
+                <select id="category_id" name="category_id">
+                    <option value="">None</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field"><label for="image_url">Image URL (optional)</label><input id="image_url" name="image_url" type="url" placeholder="https://..."></div>
+            <button class="submit" type="submit">Add service <span aria-hidden="true">→</span></button>
+        </form>
+        <div>
+            <div class="eyebrow">Current menu</div>
+            <div class="admin-list">
+                {% for service in services %}
+                <article class="admin-service" style="display: flex; gap: 20px;">
+                    {% if service.image_url %}
+                    <img src="{{ service.image_url }}" alt="{{ service.name }}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 4px;">
+                    {% endif %}
+                    <div style="flex: 1;">
+                        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                            <h3>{{ service.name }}</h3>
+                            <form action="/admin/service/{{ service.id }}/delete" method="post" style="margin: 0;" onsubmit="event.preventDefault(); Swal.fire({title: 'Delete this service?', text: 'You won\'t be able to revert this!', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc7358', cancelButtonColor: '#17221d', confirmButtonText: 'Yes, delete it!'}).then((result) => { if (result.isConfirmed) { this.submit(); } });">
+                                <button type="submit" style="background: none; border: none; color: var(--text, inherit); text-decoration: underline; cursor: pointer; padding: 0; font-size: 0.9em; opacity: 0.7;">Delete</button>
+                            </form>
+                        </div>
+                        {% if service.category %}
+                        <div class="eyebrow" style="margin-top: 5px; font-size: 11px;">{{ service.category.name }}</div>
+                        {% endif %}
+                        <p style="margin-top: 5px;">{{ service.description }}</p>
+                        <div class="admin-meta" style="margin-top: 15px;"><span>{{ service.duration }}</span><span>From ${{ service.price }}</span></div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="shell">
+        <div style="padding: 45px 0; border-top: 1px solid var(--line);">
+            <div class="eyebrow">Appointments</div>
+            <div class="filter-tabs">
+                <a href="?filter=all" class="tab {{ 'active' if current_filter == 'all' else '' }}">All</a>
+                <a href="?filter=today" class="tab {{ 'active' if current_filter == 'today' else '' }}">Today</a>
+                <a href="?filter=tomorrow" class="tab {{ 'active' if current_filter == 'tomorrow' else '' }}">Tomorrow</a>
+                <a href="?filter=calendar" class="tab {{ 'active' if current_filter == 'calendar' else '' }}">Calendar</a>
+            </div>
+            
+            {% if current_filter == 'calendar' %}
+            <div id="calendar" style="margin-top: 20px;"></div>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    var calendarEl = document.getElementById('calendar');
+                    var calendar = new FullCalendar.Calendar(calendarEl, {
+                        initialView: 'dayGridMonth',
+                        headerToolbar: {
+                            left: 'prev,next today',
+                            center: 'title',
+                            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                        },
+                        events: {{ bookings_json|safe }},
+                        eventClick: function(info) {
+                            if (info.event.url) {
+                                window.location.href = info.event.url;
+                                info.jsEvent.preventDefault();
+                            }
+                        }
+                    });
+                    calendar.render();
+                });
+            </script>
+            {% else %}
+            <div class="data-list">
+                {% if bookings %}
+                    {% for booking in bookings %}
+                    <div class="data-card">
+                        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                            <h3>{{ booking.service }}</h3>
+                            <div class="data-meta"><span>{{ booking.date }}</span><span>{{ booking.time }}</span></div>
+                        </div>
+                        <p>{{ booking.name }} ({{ booking.phone }})</p>
+                        <p style="opacity: 0.7; font-size: 12px;">{{ booking.email }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty" style="text-align: center; margin: 20px 0;">No appointments found for this period.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="padding: 45px 0 80px; border-top: 1px solid var(--line);">
+            <div class="eyebrow">Client Directory</div>
+            <div class="data-list" style="margin-top: 20px;">
+                {% for user in users %}
+                <div class="data-card" style="border-left-color: var(--sage);">
+                    <div style="display: flex; justify-content: space-between;">
+                        <h3>{{ user.name }}</h3>
+                        <div class="data-meta"><span>via {{ user.auth_provider }}</span></div>
+                    </div>
+                    <p>{{ user.email }}</p>
+                </div>
+                {% else %}
+                    <p class="empty" style="text-align: center; margin: 20px 0;">No registered clients yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</main>
+<footer class="shell"><span>© 2026 Shasha Hair</span><span>Owner panel · <a href="/">Back to site</a></span></footer>
+{% endblock %}

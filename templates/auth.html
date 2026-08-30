@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Create account' if mode == 'register' else 'Sign in' }} | Shasha Hair{% endblock %}
+
+{% block content %}
+<header class="shell nav"><a class="logo" href="/">shasha <span>hair</span></a><a class="text-link" href="/">Back to site</a></header>
+<main class="shell auth-shell">
+    <section class="auth-card">
+        <div class="eyebrow">Shasha Hair account</div>
+        <h1>{{ 'Your hair, remembered.' if mode == 'register' else 'Welcome back.' }}</h1>
+        <p class="auth-note">{{ 'Create an account to book appointments and keep your visit history in one place.' if mode == 'register' else 'Sign in to view your bookings and manage your Shasha Hair visits.' }}</p>
+        <form class="auth-form" method="post" action="{{ url_for('register') if mode == 'register' else url_for('login') }}">
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            {% if error %}<script>document.addEventListener("DOMContentLoaded", () => Swal.fire({icon: 'error', text: '{{ error }}', confirmButtonColor: '#17221d'}));</script>{% endif %}
+            {% if mode == 'register' %}<div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required></div>{% endif %}
+            <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required></div>
+            <button class="submit" type="submit">{{ 'Create account' if mode == 'register' else 'Sign in' }} <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-divider"><span>or</span></div><a class="google-button" href="{{ url_for('google_login', next=next) }}"><span class="google-mark">G</span> Continue with Google</a>
+        <p class="auth-switch">{{ 'Already have an account?' if mode == 'register' else 'New to Shasha Hair?' }} <a href="{{ url_for('login') if mode == 'register' else url_for('register') }}">{{ 'Sign in' if mode == 'register' else 'Create an account' }}</a></p>
+    </section>
+</main>
+<footer class="shell"><span>© 2026 Shasha Hair</span><span>Tue–Sat · 9am–6pm · Lagos</span></footer>
+{% endblock %}
